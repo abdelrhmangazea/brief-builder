@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Questionnaire Builder — Interior Zone / IADB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --navy:#0D2545; --navy2:#1B3F6E; --blue:#1B6FB8; --blue-soft:#2E86C7;
+  --cream:#F0EDE8; --paper:#FAF8F4; --white:#fff;
+  --ink:#0D2545; --muted:#6a7790; --line:#dfe3ea; --line2:#cfd6e2;
+  --ok:#1f8a5b; --shadow:0 10px 40px rgba(13,37,69,.10);
+  --sans:'Outfit','Cairo',sans-serif; --ar:'Cairo',sans-serif; --serif:'Fraunces',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+body[dir="rtl"]{font-family:var(--ar)}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 140px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+
+/* HEADER */
+.hd{position:relative;background:var(--navy);color:#fff;overflow:hidden;border-radius:0 0 26px 26px;box-shadow:var(--shadow)}
+.hd::before{content:"";position:absolute;inset:0;opacity:.10;
+  background-image:linear-gradient(var(--blue-soft) 1px,transparent 1px),linear-gradient(90deg,var(--blue-soft) 1px,transparent 1px);
+  background-size:34px 34px}
+.hd-in{position:relative;max-width:980px;margin:0 auto;padding:30px 22px 34px;display:flex;flex-direction:column;gap:6px}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:46px;height:46px;border:1.6px solid rgba(255,255,255,.6);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:1px}
+.brand small{display:block;font-size:10.5px;letter-spacing:3px;opacity:.7;font-weight:500}
+.brand b{font-size:14px;font-weight:600;letter-spacing:.5px}
+.langbtn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:30px;padding:7px 14px;font-size:12.5px;font-weight:600;letter-spacing:.4px;transition:.2s;display:flex;align-items:center;gap:7px}
+.langbtn:hover{background:rgba(255,255,255,.2)}
+.hd h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.08;margin-top:14px}
+body[dir="rtl"] .hd h1{font-family:var(--ar);font-weight:900;font-size:30px}
+.hd p{opacity:.82;font-size:14.5px;max-width:640px}
+.hd .steps{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pill{font-size:11.5px;letter-spacing:.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:5px 11px;border-radius:30px;opacity:.9}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 4px 18px rgba(13,37,69,.05);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.kicker .n{width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.kicker h2{font-size:18px;font-weight:700;letter-spacing:.2px}
+.kicker .sub{color:var(--muted);font-size:12.5px;margin-top:1px}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 16px}
+
+/* CATEGORY TOGGLE */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}
+.cat{border:1.6px solid var(--line2);border-radius:14px;padding:16px;background:var(--paper);text-align:start;transition:.18s;position:relative}
+.cat:hover{border-color:var(--blue);transform:translateY(-2px)}
+.cat.on{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:var(--shadow)}
+.cat .ic{font-size:22px}
+.cat b{display:block;font-size:15.5px;margin-top:6px;font-weight:700}
+.cat span{font-size:12px;opacity:.8}
+
+/* FIELDS */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12.5px;font-weight:600;color:var(--navy2);letter-spacing:.2px}
+.field .req{color:var(--blue)}
+select,input[type=text],input[type=number],textarea{
+  width:100%;border:1.4px solid var(--line2);border-radius:11px;padding:11px 12px;font-size:14px;background:var(--white);color:var(--ink);transition:.15s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,111,184,.12)}
+.full{grid-column:1/-1}
+.row-2{display:flex;gap:10px}
+.row-2 input{flex:1}
+.row-2 select{width:120px;flex:none}
+
+.cta{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:700;letter-spacing:.3px;transition:.18s;box-shadow:var(--shadow)}
+.cta:hover{background:var(--navy2);transform:translateY(-2px)}
+.cta.block{width:100%;justify-content:center;margin-top:18px}
+.cta.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line2);box-shadow:none}
+.cta.ghost:hover{border-color:var(--navy);background:var(--paper)}
+
+/* SUMMARY */
+.summary{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none}
+.summary .kicker h2{color:#fff}
+.summary p{font-size:15px;opacity:.95;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:30px;font-size:12.5px}
+.chip b{font-weight:700}
+
+/* INPUT MODE */
+.modebar{display:flex;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:6px}
+.modebar button{flex:1;border:none;background:transparent;padding:11px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.15s}
+.modebar button.on{background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(13,37,69,.18)}
+.bulkbox{margin-top:14px}
+.dropzone{border:1.6px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;background:var(--paper);transition:.15s}
+.dropzone:hover{border-color:var(--blue);background:#fff}
+.dropzone .ic{font-size:26px}
+.dropzone p{font-size:13px;color:var(--muted);margin-top:6px}
+.filelist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.fileitem{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px}
+.fileitem .x{margin-inline-start:auto;border:none;background:none;color:var(--muted);font-size:16px}
+
+/* QUESTIONNAIRE */
+.section{margin-top:16px}
+.secbar{display:flex;align-items:center;gap:10px;background:var(--navy2);color:#fff;border-radius:11px;padding:11px 15px;margin-bottom:8px}
+.secbar .dot{width:8px;height:8px;border-radius:50%;background:var(--blue-soft)}
+.secbar b{font-size:14.5px;font-weight:700;letter-spacing:.3px}
+.secbar .cnt{margin-inline-start:auto;font-size:11.5px;opacity:.75}
+.q{border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:10px;background:var(--white)}
+.q .qt{font-size:14.5px;font-weight:600;line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+.q .qt .num{color:var(--blue);font-weight:700;flex:none;font-size:13px;padding-top:1px}
+.q textarea{margin-top:10px;min-height:64px;resize:vertical;background:var(--paper)}
+.why{margin-top:8px}
+.why button{border:none;background:none;color:var(--blue);font-size:12px;font-weight:600;padding:0;display:inline-flex;gap:5px;align-items:center}
+.why .body{display:none;font-size:12.5px;color:var(--muted);background:var(--paper);border-inline-start:3px solid var(--blue);border-radius:8px;padding:9px 11px;margin-top:7px;line-height:1.55}
+.why.open .body{display:block}
+
+/* BRIEF */
+.brief h3{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--navy);margin:14px 0 6px}
+body[dir="rtl"] .brief h3{font-family:var(--ar);font-weight:900}
+.brief .bsec{margin-top:14px}
+.brief .bsec h4{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:8px}
+body[dir="rtl"] .brief .bsec h4{letter-spacing:.5px;text-transform:none}
+.brief .ba{margin-bottom:9px;font-size:13.5px}
+.brief .ba .bq{font-weight:600}
+.brief .ba .bv{color:#333;white-space:pre-wrap}
+.brief .ba .bv.empty{color:#b6342f;font-style:italic}
+
+/* EXPORT BAR */
+.exportbar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,37,69,.97);backdrop-filter:blur(8px);padding:13px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.18);z-index:50;transform:translateY(120%);transition:.3s}
+.exportbar.show{transform:none}
+.exportbar .inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exportbar .lbl{color:#fff;font-size:13px;font-weight:600;margin-inline-end:auto;opacity:.9}
+.xbtn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:11px;padding:11px 18px;font-size:13.5px;font-weight:700;color:#fff;transition:.15s}
+.xpdf{background:#c0392b}.xxls{background:#1f8a5b}.xdoc{background:#2456a6}
+.xbtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.hidden{display:none!important}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+@media(max-width:680px){
+  .grid,.cats{grid-template-columns:1fr}
+  .hd h1{font-size:26px}
+  .exportbar .lbl{width:100%;margin-bottom:6px}
+  .xbtn{flex:1;justify-content:center}
+}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-160%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:99;transition:.35s;max-width:90%;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.btn-loading{opacity:.6;pointer-events:none}
+/* print container off-screen */
+#printArea{position:absolute;left:-9999px;top:0;width:794px}
+</style>
+</head>
+<body dir="rtl">
+
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-top">
+      <div class="brand">
+        <div class="seal">ιαδβ</div>
+        <div><small>INTERIOR ZONE · IADB</small><b data-t="brandline"></b></div>
+      </div>
+      <button class="langbtn" id="langBtn"><span>🌐</span><span id="langLabel">EN</span></button>
+    </div>
+    <h1 data-t="title"></h1>
+    <p data-t="subtitle"></p>
+    <div class="steps">
+      <span class="pill" data-t="p1"></span>
+      <span class="pill" data-t="p2"></span>
+      <span class="pill" data-t="p3"></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- STEP 1 -->
+  <section class="card" id="setupCard">
+    <div class="kicker">
+      <div class="n">1</div>
+      <div><h2 data-t="s1title"></h2><div class="sub" data-t="s1sub"></div></div>
+    </div>
+    <div class="hint" data-t="catq"></div>
+    <div class="cats">
+      <button class="cat" data-cat="residential">
+        <div class="ic">🏠</div><b data-t="catRes"></b><span data-t="catResD"></span>
+      </button>
+      <button class="cat" data-cat="commercial">
+        <div class="ic">🏢</div><b data-t="catCom"></b><span data-t="catComD"></span>
+      </button>
+    </div>
+
+    <div id="setupFields" class="hidden">
+      <div class="grid">
+        <div class="field full">
+          <label><span data-t="subtypeL"></span> <span class="req">*</span></label>
+          <select id="subtype"></select>
+        </div>
+        <div class="field">
+          <label data-t="natureL"></label>
+          <select id="nature"></select>
+        </div>
+        <div class="field">
+          <label data-t="serviceL"></label>
+          <select id="service"></select>
+        </div>
+        <div class="field">
+          <label data-t="areaL"></label>
+          <div class="row-2">
+            <input type="number" id="area" min="0" placeholder="0">
+            <select id="areaUnit"><option value="m²">m²</option><option value="ft²">ft²</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label data-t="timelineL"></label>
+          <select id="timeline"></select>
+        </div>
+        <div class="field">
+          <label data-t="budgetL"></label>
+          <select id="budget"></select>
+        </div>
+        <div class="field">
+          <label data-t="deciderL"></label>
+          <select id="decider"></select>
+        </div>
+        <div class="field full">
+          <label data-t="decisionL"></label>
+          <select id="decision"></select>
+        </div>
+      </div>
+      <button class="cta block" id="genBtn"><span>✦</span><span data-t="genBtn"></span></button>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="card summary hidden" id="summaryCard">
+    <div class="kicker"><div class="n">★</div><div><h2 data-t="sumTitle"></h2></div></div>
+    <p id="sumText"></p>
+    <div class="chips" id="sumChips"></div>
+  </section>
+
+  <!-- LEVEL 2 -->
+  <section class="card hidden" id="qCard">
+    <div class="kicker">
+      <div class="n">2</div>
+      <div><h2 data-t="s2title"></h2><div class="sub" data-t="s2sub"></div></div>
+    </div>
+
+    <div class="modebar">
+      <button id="modePerq" class="on" data-t="modePerq"></button>
+      <button id="modeBulk" data-t="modeBulk"></button>
+    </div>
+
+    <div class="bulkbox hidden" id="bulkBox">
+      <div class="dropzone" id="bulkDrop">
+        <div class="ic">🎙️</div>
+        <p data-t="bulkDrop1"></p>
+        <input type="file" id="bulkFile" multiple class="hidden">
+      </div>
+      <div class="filelist" id="bulkFiles"></div>
+      <div id="aiRow" class="hidden" style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="cta" id="analyzeBtn"><span>✨</span><span data-t="analyzeBtn"></span></button>
+        <span id="aiStatus" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label data-t="bulkPasteL"></label>
+        <textarea id="bulkText" rows="6" placeholder=""></textarea>
+      </div>
+    </div>
+
+    <div id="qList"></div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="cta" id="briefBtn"><span>📋</span><span data-t="briefBtn"></span></button>
+      <button class="cta ghost" id="resetBtn" data-t="resetBtn"></button>
+    </div>
+  </section>
+
+  <!-- BRIEF -->
+  <section class="card brief hidden" id="briefCard">
+    <div class="kicker"><div class="n">3</div><div><h2 data-t="briefTitle"></h2><div class="sub" data-t="briefSub"></div></div></div>
+    <div id="briefBody"></div>
+  </section>
+
+  <div class="foot" data-t="foot"></div>
+</div>
+
+<!-- EXPORT BAR -->
+<div class="exportbar" id="exportBar">
+  <div class="inner">
+    <div class="lbl" data-t="exportLbl"></div>
+    <button class="xbtn xpdf" id="btnPdf">PDF</button>
+    <button class="xbtn xxls" id="btnXls">Excel</button>
+    <button class="xbtn xdoc" id="btnDoc">Word</button>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* ===================== STATE ===================== */
+const state={lang:'ar',category:null,subtype:'',inputMode:'perq',
+  level1:{nature:'',service:'',area:'',areaUnit:'m²',timeline:'',budget:'',decider:'',decision:''},
+  bulkText:'',files:[],answers:{},generated:false};
+
+/* ===================== UI STRINGS ===================== */
+const T={
+ ar:{brandline:'باني الاستبيان',
+  title:'باني استبيان العميل',
+  subtitle:'أداة احترافية لبناء الاستبيان الصحيح قبل لقاء العميل — تكتشف نوع المشروع، تولّد الأسئلة المناسبة، وتطلّع لك بريف كامل قابل للتصدير.',
+  p1:'المستوى ١ · تحديد المشروع',p2:'المستوى ٢ · الأسئلة المتعمّقة',p3:'تصدير PDF / Excel / Word',
+  s1title:'المستوى الأول — تحديد المشروع',s1sub:'جاوب الأسئلة السريعة دي، والأداة هتكتشف نوع المشروع والعميل.',
+  catq:'اختر نوع المشروع:',
+  catRes:'سكني — Residential',catResD:'شقق · فيلات · دوبلكس · بنتهاوس',
+  catCom:'تجاري — Commercial',catComD:'مكاتب · مطاعم · عيادات · ريتيل',
+  subtypeL:'نوع المشروع بالتفصيل',natureL:'طبيعة العمل',serviceL:'مستوى الخدمة',
+  areaL:'المساحة التقريبية',timelineL:'الجدول الزمني',budgetL:'مستوى الميزانية',
+  deciderL:'صاحب القرار',decisionL:'أسلوب اتخاذ القرار عند العميل',
+  genBtn:'توليد الملخص والأسئلة',
+  sumTitle:'ملخص المشروع',
+  s2title:'المستوى الثاني — الأسئلة المتعمّقة',
+  s2sub:'دي الأسئلة اللي تروح بيها للعميل. تحت كل سؤال خانة إجابة. اختر طريقة الإدخال.',
+  modePerq:'إجابة سؤال بسؤال',modeBulk:'رفع الإجابات مرة واحدة',
+  bulkDrop1:'ارفع تسجيل الاجتماع أو ملف الإجابات (اضغط للاختيار)',
+  bulkPasteL:'أو الصق نص/ملاحظات الاجتماع كاملة هنا:',
+  briefBtn:'توليد البريف الكامل',resetBtn:'بدء من جديد',
+  briefTitle:'بريف المشروع الكامل',briefSub:'مبني على كل الإجابات — جاهز للتصدير.',
+  exportLbl:'حمّل الاستبيان والبريف:',
+  foot:'Interior Zone · IADB — Pre-Design Phase · Client Brief Builder',
+  why:'ليه بنسأل ده؟',
+  natureOpts:['— اختر —','بناء جديد','تجديد كامل','إعادة تشطيب جزئي','ريفريش / ديكور','تجهيز محل (Fit-out)'],
+  serviceOpts:['— اختر —','تصميم فقط','تصميم + مفروشات (FF&E)','تصميم + تنفيذ وإشراف'],
+  timelineOpts:['— اختر —','مرن','موعد نهائي ثابت (افتتاح/مناسبة/عقد)'],
+  budgetOpts:['— اختر —','اقتصادي','متوسط','بريميام','فاخر (Luxury)'],
+  deciderOpts:['— اختر —','شخص واحد','زوجان / عائلة','شركاء / لجنة'],
+  decisionOpts:['— اختر —','سريع وصاحب رؤية عامة','يحتاج وقت وتفاصيل','مزيج'],
+  noSubtype:'اختر نوع المشروع بالتفصيل أولاً.',
+  briefIntro:'هذا بريف مبدئي للمشروع، مبني على إجابات الاستبيان. راجِعه مع العميل لاعتماده قبل بدء التصميم.',
+  unanswered:'(بدون إجابة بعد)',
+  metaProject:'المشروع',metaDate:'التاريخ',metaSection:'القسم',metaQ:'السؤال',metaA:'الإجابة',
+  bulkLabel:'ملاحظات/إجابات الاجتماع (رفع جماعي)',
+  analyzeBtn:'تحليل الملف وملء الإجابات تلقائياً',
+  extracting:'جاري قراءة الملف…',
+  extracted:'تم استخراج النص من الملف ✓',
+  analyzing:'Claude بيحلّل الإجابات ويملاها…',
+  aiDone:'تم ملء الإجابات تلقائياً ✓ — راجِعها وعدّل لو محتاج',
+  aiFail:'تعذّر التحليل التلقائي (متاح داخل Claude فقط). النص اتحفظ في الملاحظات لإدخاله يدوياً.',
+  noContent:'ارفع ملف أو الصق نص الأول.'},
+ en:{brandline:'Questionnaire Builder',
+  title:'Client Questionnaire Builder',
+  subtitle:'A professional tool to build the right questionnaire before meeting the client — detects the project type, generates the relevant questions, and produces a full exportable brief.',
+  p1:'Level 1 · Detect project',p2:'Level 2 · Deep questions',p3:'Export PDF / Excel / Word',
+  s1title:'Level 1 — Detect the Project',s1sub:'Answer these quick questions; the tool detects the project and client type.',
+  catq:'Select the project type:',
+  catRes:'Residential',catResD:'Apartments · Villas · Duplex · Penthouse',
+  catCom:'Commercial',catComD:'Offices · F&B · Clinics · Retail',
+  subtypeL:'Specific project type',natureL:'Project nature',serviceL:'Service level',
+  areaL:'Approx. area',timelineL:'Timeline',budgetL:'Budget tier',
+  deciderL:'Decision-maker',decisionL:"Client's decision style",
+  genBtn:'Generate summary & questions',
+  sumTitle:'Project Summary',
+  s2title:'Level 2 — Deep Questions',
+  s2sub:'These are the questions to take to the client. Each has an answer box below. Pick an input mode.',
+  modePerq:'Answer per question',modeBulk:'Upload all answers at once',
+  bulkDrop1:'Upload meeting recording or answers file (click to choose)',
+  bulkPasteL:'Or paste the full meeting transcript / notes here:',
+  briefBtn:'Generate full brief',resetBtn:'Start over',
+  briefTitle:'Full Project Brief',briefSub:'Built on all answers — ready to export.',
+  exportLbl:'Download questionnaire & brief:',
+  foot:'Interior Zone · IADB — Pre-Design Phase · Client Brief Builder',
+  why:'Why we ask this',
+  natureOpts:['— select —','New build','Full renovation','Partial remodel','Refresh / decor','Fit-out'],
+  serviceOpts:['— select —','Design only','Design + FF&E','Design + execution & supervision'],
+  timelineOpts:['— select —','Flexible','Fixed deadline (opening/event/lease)'],
+  budgetOpts:['— select —','Economy','Mid-range','Premium','Luxury'],
+  deciderOpts:['— select —','One person','Couple / family','Partners / committee'],
+  decisionOpts:['— select —','Fast & big-picture','Needs time & detail','Mixed'],
+  noSubtype:'Please choose the specific project type first.',
+  briefIntro:'This is a preliminary project brief built on the questionnaire answers. Review it with the client to approve before design begins.',
+  unanswered:'(not answered yet)',
+  metaProject:'Project',metaDate:'Date',metaSection:'Section',metaQ:'Question',metaA:'Answer',
+  bulkLabel:'Meeting notes / answers (bulk upload)',
+  analyzeBtn:'Analyze file & auto-fill answers',
+  extracting:'Reading the file…',
+  extracted:'Text extracted from file ✓',
+  analyzing:'Claude is analyzing the answers…',
+  aiDone:'Answers auto-filled ✓ — review & edit as needed',
+  aiFail:'Auto-analysis unavailable (works inside Claude only). Text saved to notes for manual entry.',
+  noContent:'Upload a file or paste text first.'}
+};
+
+/* ===================== SUBTYPES ===================== */
+const SUBTYPES={
+ residential:[
+  ['studio','ستوديو / عزّابي','Studio / Bachelor'],
+  ['apartment','شقة عادية','Standard Apartment'],
+  ['duplex','دوبلكس / تريبلكس','Duplex / Triplex'],
+  ['penthouse','بنتهاوس','Penthouse'],
+  ['townhouse','تاون هاوس','Townhouse'],
+  ['villa','فيلا مستقلة','Standalone Villa'],
+  ['vacation','بيت مصيف / شاليه','Vacation Home / Chalet'],
+  ['multigen','بيت متعدد الأجيال','Multi-generational Home']],
+ commercial:[
+  ['office','مكتب / شركة','Corporate Office'],
+  ['coworking','مساحة عمل مشتركة','Coworking Space'],
+  ['retail','متجر تجزئة / بوتيك','Retail Store / Boutique'],
+  ['showroom','شو روم / معرض','Showroom'],
+  ['restaurant','مطعم / كافيه','Restaurant / Café'],
+  ['clinic','عيادة طبية / أسنان','Medical / Dental Clinic'],
+  ['salon','صالون / سبا','Salon / Spa / Wellness'],
+  ['hotel','فندق / ضيافة','Hotel / Hospitality'],
+  ['gym','جيم / لياقة','Gym / Fitness'],
+  ['education','تعليمي / تدريب','Educational / Training']]
+};
+
+/* ===================== SECTIONS ===================== */
+const SEC={
+ scope:['المشروع والنطاق','Project & Scope'],
+ users:['الأسرة والمستخدمين','Family & Users'],
+ value:['القيم الأساسية','Core Values'],
+ work:['العمل','Work'],
+ hobbies:['الهوايات ونمط الحياة','Hobbies & Lifestyle'],
+ budget:['الميزانية','Budget'],
+ personality:['الشخصية','Personality'],
+ feelings:['المشاعر','Feelings'],
+ styles:['الستايل','Style'],
+ space:['تحليل الفراغ','Space Analysis'],
+ structure:['الإنشاء والموقع','Structure & Site'],
+ kitchen:['المطبخ','Kitchen'],
+ bedrooms:['غرف النوم','Bedrooms'],
+ bathrooms:['الحمامات','Bathrooms'],
+ outdoor:['المساحات الخارجية','Outdoor'],
+ service:['مناطق الخدمة','Service & Utility'],
+ systems:['الأنظمة والسمارت','Systems & Smart'],
+ comm:['أساسيات تجارية','Commercial Essentials'],
+ ctype:['تفاصيل النشاط','Business-specific']
+};
+
+/* q(id, section, qAR, qEN, whyAR, whyEN) */
+function q(id,s,qa,qe,wa,we){return{id,s,qa,qe,wa,we};}
+
+/* ---- COMMON (all projects) ---- */
+const COMMON=[
+ q('sc1','scope','إيه الفراغات/الغرف الداخلة في نطاق المشروع بالظبط؟','Which exact rooms/zones are in scope vs out of scope?','بيقفل النطاق ويمنع التوسّع غير المحسوب لاحقاً.','Locks scope; prevents creep later.'),
+ q('sc2','scope','المطلوب تصميم فقط، ولا تصميم + تنفيذ وإشراف؟','Design only, or design + execution & supervision?','بيحدد العقد وعمق المخرجات.','Sets contract and deliverable depth.'),
+ q('sc3','scope','فيه موعد نهائي ثابت لازم نلتزم بيه (افتتاح/مناسبة/عقد)؟','Is there a hard deadline (opening/event/lease)?','بيحرّك الجدولة والمراحل.','Drives phasing and feasibility.'),
+ q('sc4','scope','مستعد لتغيير الحوائط والفتحات ولا تجديد سطحي بس؟','Open to moving walls/openings, or a surface refresh only?','بيفصل الريفريش عن إعادة التخطيط.','Separates a refresh from a re-plan.'),
+ q('us1','users','مين هيعيش/يستخدم المكان وكام واحد؟','Who will use the space, and how many?','أساس عدد الغرف والسعة والحركة.','Base input for rooms, capacity, circulation.'),
+ q('us2','users','احكيلي شكل يوم عادي في المكان ده.','Walk me through a normal day in this space.','بيكشف أنماط الاستخدام الحقيقية.','Reveals real use patterns.'),
+ q('us3','users','مين محتاج أكبر خصوصية وإمتى؟','Who needs the most privacy, and when?','بيوجّه فصل الخاص عن العام.','Drives private vs shared zoning.'),
+ q('us4','users','الضيوف بييجوا كتير؟ وكام واحد في المرة؟','How often do guests come, and how many at once?','بيحدّد حجم الاستقبال والجلوس والحمامات.','Sizes reception, seating, restrooms.'),
+ q('cv1','value','إيه أهم حاجة هنا — راحة، فخامة، بساطة، متانة، أناقة، مكانة؟','What matters most — comfort, luxury, simplicity, durability, status?','بيبقى البوصلة لكل المفاضلات.','The north star for every trade-off.'),
+ q('cv2','value','لما تضطر تختار، إيه اللي بيكسب — الميزانية، الجودة، العملية، ولا الشكل؟','When you must choose, what wins — budget, quality, practicality, or looks?','بيحلّ التعارضات قبل ما تكلّف تعديلات.','Pre-resolves conflicts before revisions.'),
+ q('cv3','value','إيه الحاجة اللي مش مقبولة نهائياً (فوضى، صيانة عالية، قطع هشّة)؟','What is simply not acceptable (clutter, high maintenance, fragile items)?','قيود صارمة بتحمي التصميم من الرفض.','Hard constraints that protect the design.'),
+ q('bd1','budget','إيه نطاق الميزانية المستهدف للمشروع؟','What is the target budget range?','بيؤطّر كل قرارات الخامات والمفروشات.','Frames every material & FF&E decision.'),
+ q('bd2','budget','فين يستاهل ننفق أكتر (المطبخ، الإضاءة، الأرضيات، الكنب)؟','Where is it worth spending more?','بيوزّع الميزانية على اللي العميل بيقدّره.','Allocates budget to what they value.'),
+ q('bd3','budget','الميزانية شاملة إيه (تصميم، مفروشات، تنفيذ، أجهزة)؟','Does the budget cover design, FF&E, execution, appliances?','بيمنع سوء الفهم في الميزانية.','Prevents budget misunderstandings.'),
+ q('pe1','personality','بتفضّل تشوف تفاصيل كتير ولا الصورة الكبيرة؟','Detail-focused or big-picture?','بيحدّد كمية التفاصيل في كل مرحلة عرض.','Sets how much detail to present.'),
+ q('pe2','personality','بتاخد قرارك بسرعة ولا محتاج وقت وخيارات؟','Do you decide fast, or need time and options?','بيضبط عدد الخيارات وإيقاع الاعتماد.','Sets options count and approval pace.'),
+ q('pe3','personality','بتحب الخيارات الآمنة المجرّبة ولا منفتح على أفكار جريئة؟','Safe & proven, or open to bold ideas?','بيعاير جرأة الكونسبت.','Calibrates how daring the concept can be.'),
+ q('fe1','feelings','كل منطقة رئيسية المفروض تحسّسك بإيه (هدوء، دفء، طاقة، أناقة)؟','How should each main area feel (calm, cozy, energetic, elegant)?','بيتحوّل لبريف عاطفي للتصميم.','Becomes the emotional design brief.'),
+ q('fe2','feelings','إيه الإحساس اللي المكان لازم ما يديهوش أبداً (برود، عتمة، زحمة، رسمية زيادة)؟','What should it never feel like (cold, dark, busy, too formal)?','بيحدّد اتجاهات ممنوعة بوضوح.','Defines clear no-go directions.'),
+ q('fe3','feelings','إيه اللي بيريّحك شخصياً؟ وإيه اللي بيضايقك؟','What personally creates comfort? What causes discomfort?','بيخصّص التجربة بعيداً عن الذوق العام.','Personalizes beyond generic taste.'),
+ q('st1','styles','إيه اللي بتحبه؟ وإيه اللي لازم نتجنّبه تماماً؟','What do you love? What must be avoided completely?','بيرسم حدود الستايل بدري.','Sets style boundaries early.'),
+ q('st2','styles','عندك صور/بنترست/أماكن بتحبها نتمشّى على روحها؟','Any saved photos, pins, or spaces you relate to?','بيثبّت الاتجاه البصري على أمثلة حقيقية.','Anchors the visual direction.'),
+ q('st3','styles','تفضّل لوك بسيط ونظيف ولا طبقات وتفاصيل؟','Minimal & clean, or layered & decorative?','بيحدّد عمق التفاصيل والميزانية.','Sets detailing depth & budget.'),
+ q('sp1','space','المكان بيتستخدم إزاي دلوقتي؟','How is the space used today?','أساس للتحسين مش تكرار المشاكل.','Baseline to improve, not repeat.'),
+ q('sp2','space','إيه اللي تحب نحافظ عليه؟ وإيه اللي لازم يتغيّر؟','What to keep, and what must change?','بيلتقط التعلّقات ونقاط الألم.','Captures attachments & pain points.'),
+ q('sp3','space','فين الحركة بتبقى مضايقة أو ضيقة؟','Where does movement feel tight or awkward?','بيستهدف إصلاح التخطيط والحركة.','Targets layout & flow fixes.'),
+ q('sp4','space','فين الإضاءة/التخزين/الراحة ناقصة (عتمة، حرارة، ضوضاء، زحمة)؟','Where are light/storage/comfort lacking (dark, hot, noisy, cluttered)?','بيوجّه الإضاءة والتكييف والتخزين.','Guides lighting, HVAC, storage.')
+];
+
+/* ---- RESIDENTIAL COMMON ---- */
+const RES_COMMON=[
+ q('ws1','work','بتشتغل من البيت؟ وكام مرة في الأسبوع؟','Do you work from home? How often?','بيقرّر مكتب مخصّص ولا ركن عمل.','Office vs work corner decision.'),
+ q('ws2','work','محتاج مكتب منفصل ولا ركن، وكام كول/اجتماع في اليوم؟','Dedicated office or corner? How many calls/day?','بيحدّد العزل الصوتي والخصوصية.','Drives acoustics & privacy.'),
+ q('hb1','hobbies','إيه الأنشطة اللي بتحصل في البيت (قراءة، جيم، ألعاب، موسيقى، استضافة، طبخ)؟','What activities happen at home?','كل نشاط ممكن يحتاج زون أو ترتيب خاص.','Each may need a dedicated zone.'),
+ q('hb2','hobbies','فيه هواية محتاجة أوضة أو إعداد خاص بيها؟','Does any hobby need its own room or setup?','بيضيف زونات التخطيط الأساسي بيفوّتها.','Adds zones the basic plan misses.'),
+ q('uk1','users','فيه أطفال؟ أعمارهم؟ محتاجين ركن مذاكرة هادي وتخزين لعب؟','Children? Ages? Quiet study + toy storage?','بيوجّه الزونات الآمنة والخامات المتينة.','Drives safe zones & durable finishes.'),
+ q('uk2','users','فيه كبار سن أو احتياجات حركة (دلوقتي أو متوقّعة)؟','Anyone elderly or with mobility needs?','بيشغّل متطلبات الوصول والأمان.','Triggers accessibility needs.'),
+ q('uk3','users','فيه احتياجات ثقافية/دينية (ركن صلاة، فصل ضيوف رجال/ستات)؟','Cultural/religious needs (prayer corner, gender-separated reception)?','بيشكّل غرف وزونات مخصّصة.','Shapes dedicated rooms & zoning.'),
+ /* structure */
+ q('str1','structure','كام دور/مستوى في الوحدة، وكام المساحة لكل دور؟','How many levels, and area per level?','بيحدّد التوزيع الرأسي والبرنامج.','Sets vertical zoning & program.'),
+ q('str2','structure','أنهي حوائط إنشائية ما ينفعش تتشال؟ فيه أعمدة أو كمرات؟','Which walls are structural? Any columns/beams?','بيحدّد التغييرات الممكنة في التخطيط.','Defines possible layout changes.'),
+ q('str3','structure','ارتفاع السقف في كل منطقة؟ فيه نزولات أو كمرات بارزة؟','Ceiling height per zone? Any drops/beams?','بيأثّر على الإضاءة وتصميم الأسقف والدواليب.','Affects lighting, ceilings, cabinetry.'),
+ q('str4','structure','فين مواسير الصرف والمواقع الرطبة الحالية؟','Where are the plumbing risers & wet areas?','بيحدّد لحد فين ينفع ننقل الحمامات/المطبخ.','Limits where wet zones can move.'),
+ q('str5','structure','اتجاه الوحدة ومصدر الإضاءة الطبيعية؟ والمناظر من الشبابيك؟','Orientation, daylight source, and window views?','بيوجّه توزيع الغرف ومعالجة الشبابيك.','Drives room placement & window treatment.'),
+ /* kitchen */
+ q('kt1','kitchen','مطبخ مفتوح ولا مغلق؟','Open-plan or closed kitchen?','قرار تخطيط وتهوية أساسي.','Major layout & ventilation decision.'),
+ q('kt2','kitchen','محتاج مطبخ خدمة (مطبخ تاني للطبخ الثقيل)؟','Is a separate service / "dirty" kitchen needed?','شائع محلياً — بيضيف مطبخ خلفي بشفّاط.','Common locally — adds a back kitchen.'),
+ q('kt3','kitchen','كام واحد بيطبخ في نفس الوقت؟ فيه مساعدة/شغّالة؟','How many cook at once? Any help/staff?','بيحدّد مناطق العمل والحركة.','Sizes work zones & circulation.'),
+ q('kt4','kitchen','عايز جزيرة/بار فطار؟ غاز ولا كهرباء/إندكشن؟ قايمة الأجهزة؟','Island/breakfast bar? Gas or electric? Appliance list?','بيحدّد نوع تخطيط المطبخ والخدمات.','Sets kitchen layout type & services.'),
+ /* bedrooms */
+ q('br1','bedrooms','كام غرفة نوم ومين بيستخدم كل واحدة؟','How many bedrooms, and who uses each?','برنامج الغرف الأساسي.','Base room program.'),
+ q('br2','bedrooms','الماستر محتاج دريسنج روم و/أو حمام داخلي؟','Master: walk-in wardrobe and/or en-suite?','بيحدّد حجم جناح الماستر.','Sizes the master suite.'),
+ q('br3','bedrooms','محتاجين غرفة ضيوف / غرفة شغّالة/مربية؟','Guest bedroom / maid or nanny room needed?','بيضيف غرف وربما مدخل/حمام منفصل.','Adds rooms & possibly separate access.'),
+ /* bathrooms */
+ q('ba1','bathrooms','كام حمام إجمالاً (داخلي، مشترك، حمام ضيوف)؟','How many bathrooms (en-suite, shared, guest WC)?','بيحدّد برنامج السباكة والميزانية.','Sets plumbing program & budget.'),
+ q('ba2','bathrooms','بانيو، شاور، ولا الاتنين؟ تفضيل للشطّاف/بيديه؟','Bath, shower, or both? Shattaf/bidet preference?','بيحدّد القطع والتخطيط (العُرف المحلي).','Drives fixtures & layout.'),
+ /* outdoor */
+ q('od1','outdoor','فيه بلكونة/تراس/روف/حديقة في النطاق؟ ومساحتها؟','Balcony/terrace/roof/garden in scope? Area?','بيضيف برنامج المعيشة الخارجية.','Adds outdoor living program.'),
+ q('od2','outdoor','الخارج هيتستخدم في إيه (جلوس، أكل، شواء، نباتات، لعب أطفال)؟','How will the outdoor be used?','بيبرمج الزون الخارجي.','Programs the outdoor zone.'),
+ /* service */
+ q('sv1','service','الغسيل والغسالة هيبقوا فين — أوضة مخصّصة ولا ركن؟','Where do laundry & washer go?','بيخطّط منطقة خدمة حقيقية.','Plans a real utility zone.'),
+ q('sv2','service','محتاج أوضة تخزين/مخزن للشنط والحاجات الموسمية؟','Storage / box room needed?','بيحوّل الفوضى لتخزين منظّم.','Turns clutter into proper storage.'),
+ /* systems */
+ q('sy1','systems','نوع التكييف (سبليت، مركزي، VRF)؟ فيه حاجة تتساب ولا تتغيّر؟','AC type? Anything to keep or replace?','بيأثّر على تصميم السقف والميزانية.','Affects ceiling design & budget.'),
+ q('sy2','systems','رغبات سمارت هوم (إضاءة، ستائر، أمان، صوت)؟','Smart-home wishes (lighting, curtains, security, audio)?','بيخطّط الكابلات والتحكّم بدري.','Plans cabling & control early.')
+];
+
+/* ---- RESIDENTIAL BY SUBTYPE ---- */
+const RES_BY={
+ studio:[
+  q('sd1','structure','إزاي نقسّم الفراغ الواحد لنوم/شغل/معيشة من غير حوائط؟','How to zone one open space (sleep/work/living) without walls?','جوهر تصميم الستوديو.','Core of studio design.'),
+  q('sd2','systems','تفضّل أثاث متحوّل/مخفي لتوفير المساحة؟','Prefer convertible/hidden furniture to save space?','بيضاعف الاستفادة من المتر.','Maximizes every meter.')],
+ apartment:[
+  q('ap1','space','عايز فصل بين الريسبشن (للضيوف) ومنطقة معيشة العيلة؟','Separate formal reception (guests) and family living?','شائع محلياً — بيفصل العام عن الخاص.','Splits public vs private living.')],
+ duplex:[
+  q('dx1','structure','مكان السلم ونوعه (مفتوح/مغلق)؟ ينفع يتنقل ولا يتكسى بس؟','Staircase position & type? Can it move or only be re-clad?','بيحكم الحركة وتدفّق التخطيط.','Dictates circulation & flow.'),
+  q('dx2','structure','إيه اللي هيتحط في كل دور؟ والخصوصية بين الأدوار؟','What goes on each floor? Privacy by level?','بيوزّع البرنامج رأسياً.','Allocates program vertically.'),
+  q('dx3','structure','محتاجين عزل صوت بين الأدوار؟','Noise control between floors needed?','بيمنع إزعاج الأدوار لبعضها.','Prevents inter-floor noise.')],
+ penthouse:[
+  q('ph1','outdoor','إزاي ندمج التراسات/الروف مع الداخل ونأطّر المناظر؟','How to integrate terraces/roof and frame the views?','ميزة البنتهاوس الأساسية.','The penthouse signature.'),
+  q('ph2','users','حجم الاستضافة المتوقّع وأسلوبها (سهرات، عزومات رسمية)؟','Expected entertaining scale & style?','بيحدّد مقياس مناطق الاستقبال.','Sizes entertaining zones.')],
+ townhouse:[
+  q('th1','structure','الجراج متّصل بالبيت؟ وإزاي ندخل منه؟','Is the garage linked to the house? Entry from it?','بيشكّل تسلسل الدخول.','Shapes the entry sequence.'),
+  q('th2','outdoor','استخدام الحديقة الأمامية والخلفية؟','Use of front & back garden?','بيبرمج الزونات الخارجية.','Programs outdoor zones.')],
+ villa:[
+  q('vl1','service','محتاجين غرفة شغّالة/خدم بحمام ومدخل منفصل؟','Maid/staff room with separate bath & entrance?','بيضيف أجنحة الخدمة وحركة منفصلة.','Adds service quarters & circulation.'),
+  q('vl2','space','محتاجين مجلس رجال ومجلس ستات (استقبال منفصل)؟','Men\'s & women\'s majlis (separate reception)?','بيضيف غرف استقبال بمداخل منفصلة.','Adds reception rooms with separate access.'),
+  q('vl3','outdoor','فيه حديقة/حمام سباحة/منطقة شواء تحتاج خدمة ووصول؟','Garden/pool/BBQ needing service & access?','بيخطّط الخدمة والحركة الخارجية.','Plans service & outdoor circulation.'),
+  q('vl4','systems','احتياجات أمان (بوابة، كاميرات، غرفة حارس/سواق)؟','Security needs (gate, cameras, guard/driver room)?','بيضيف مباني وخدمات الأمان.','Adds security buildings & services.')],
+ vacation:[
+  q('vc1','users','بتيجوا قد إيه؟ وكام ضيف ممكن ينام في المرة؟','How often do you come? Guest sleeping capacity?','بيحدّد السعة والمتانة.','Sets capacity & durability.'),
+  q('vc2','value','أولوية للمتانة وقلة الصيانة (بيت يتقفل ويتساب)؟','Priority on low-maintenance, lock-up-and-leave?','بيوجّه اختيار الخامات.','Guides material durability.')],
+ multigen:[
+  q('mg1','structure','محتاجين أجنحة منفصلة بمداخل/مطابخ صغيرة لكل جيل؟','Separate suites with own entrance/kitchenette per generation?','بيشكّل خصوصية وفصل الأجيال.','Shapes privacy & separation.'),
+  q('mg2','users','متطلبات الوصول لكبار السن (الشيخوخة في المكان)؟','Aging-in-place accessibility needs?','بيشغّل تصميم آمن طويل الأمد.','Triggers long-term safe design.')]
+};
+
+/* ---- COMMERCIAL COMMON ---- */
+const COM_COMMON=[
+ q('cm1','comm','إيه البراند، وإيه اللي العميل المفروض يحسّه ويفتكره عنه؟','What is the brand, and what should customers feel & remember?','بيربط التصميم باستراتيجية البراند.','Anchors design in brand strategy.'),
+ q('cm2','comm','ساعات العمل وأوقات الذروة؟ بيشتغل 24/7؟','Operating hours & peak times? 24/7?','بيوجّه الإضاءة والمتانة وتقسيم الزمن.','Drives lighting, durability, zoning.'),
+ q('cm3','comm','تقسيم المساحة بين منطقة العملاء (FOH) ومناطق الموظفين الخلفية (BOH)؟','Split between customer (FOH) and staff/back areas (BOH)?','قرار تقسيم تجاري أساسي.','Fundamental commercial zoning.'),
+ q('cm4','comm','المتوقّع كام عميل وكام موظف يومياً؟','Expected daily customers & staff?','بيحدّد السعة والحركة والحمامات والمخارج.','Sizes capacity, circulation, exits.'),
+ q('cm5','comm','أنهي جهات/أكواد بتنطبق (دفاع مدني، بلدية، صحة، وصول لذوي الهمم)؟','Which authorities/codes apply (civil defense, municipality, health, accessibility)?','التزام إلزامي بيشكّل التخطيط.','Mandatory compliance shaping the plan.'),
+ q('cm6','comm','شروط الإيجار — قيود المالك، إرشادات التشطيب، إعادة الحالة؟','Lease terms — landlord restrictions, fit-out guidelines, reinstatement?','بيحدّد اللي ينفع تغيّره ولازم ترجّعه.','Limits what you can change/restore.'),
+ q('cm7','comm','اللافتات والواجهة والستورفرنت داخلين في النطاق؟','Signage, façade & storefront in scope?','بيضيف أعمال الهوية والخارج.','Adds identity & exterior work.'),
+ q('cm8','comm','فيه دليل هوية بصرية (ألوان، لوجو، خطوط) لازم نلتزم بيه؟','Brand guidelines (colors, logo, fonts) to follow?','مدخلات إلزامية لمساحة on-brand.','Mandatory inputs for on-brand space.')
+];
+
+/* ---- COMMERCIAL BY SUBTYPE ---- */
+const COM_BY={
+ office:[
+  q('of1','ctype','عدد الموظفين دلوقتي والمتوقّع خلال ٢-٣ سنين؟','Headcount now and in 2–3 years?','بيخطّط للنمو مش بس الحاضر.','Plans for growth, not just today.'),
+  q('of2','ctype','أوبن سبيس، مكاتب مغلقة، ولا هجين؟ فيه هوت ديسك؟','Open-plan, cellular, or hybrid? Hot-desking?','استراتيجية مكان العمل الأساسية.','Core workplace strategy.'),
+  q('of3','ctype','كام غرفة اجتماعات وبوث مكالمات وأحجامهم؟','How many meeting rooms & phone booths, and sizes?','بيوازن بين التعاون والتركيز.','Balances collaboration vs focus.'),
+  q('of4','ctype','احتياجات IT (سيرفر، كابلات، كثافة كهرباء)؟','IT needs (server, cabling, power density)?','العمود الفقري التقني.','The technical backbone.'),
+  q('of5','ctype','احتياجات العزل الصوتي (مكالمات، شغل سرّي)؟','Acoustic privacy needs (calls, confidential work)?','بيحدّد القواطع والمعالجة الصوتية.','Drives partitions & acoustic treatment.')],
+ coworking:[
+  q('cw1','ctype','نوع الأعضاء وخليط المكاتب (ثابت، مرن، مكاتب خاصة)؟','Member mix & desk types (fixed, flex, private)?','بيحدّد الكثافة والتخطيط.','Defines density & layout.'),
+  q('cw2','ctype','كام غرفة قابلة للحجز ومرافق (مطبخ، فعاليات)؟','Bookable rooms & amenities (kitchen, events)?','بيدعم المجتمع والإيراد.','Supports community & revenue.'),
+  q('cw3','ctype','وصول 24/7 وتحكّم دخول؟','24/7 access & access control?','بيأثّر على الأمان والأنظمة.','Affects security & systems.')],
+ retail:[
+  q('rt1','ctype','إيه المنتجات وأحجامها وأوزانها واحتياجات العرض؟','What products, their sizes/weights & display needs?','بيحدّد الوحدات والإنشاء.','Defines fixtures & structure.'),
+  q('rt2','ctype','رحلة العميل المرغوبة من الدخول للكاشير؟','Desired customer journey from entry to checkout?','بيعظّم الانكشاف والتحويل.','Maximizes exposure & conversion.'),
+  q('rt3','ctype','محتاجين بروفات/فيتنج رومز؟ كام؟','Fitting rooms needed? How many?','بيضيف برنامج وخصوصية.','Adds program & privacy.'),
+  q('rt4','ctype','مكان وعدد نقاط البيع (الكاشير)؟ والمخزن الخلفي؟','POS position & count? Stockroom size?','بيثبّت مناطق الموظفين والتخزين.','Anchors staff zones & storage.'),
+  q('rt5','ctype','استراتيجية إضاءة المنتجات (أكسنت مقابل عام)؟','Product lighting strategy (accent vs ambient)?','بيخلّي المنتجات تبان أحسن.','Makes products look their best.')],
+ showroom:[
+  q('sh1','ctype','حجم/وزن المنتجات المعروضة واحتياجات التوصيل والدخول؟','Product size/weight & delivery/access needs?','بيحدّد التخطيط ومسارات النقل.','Defines layout & moving routes.'),
+  q('sh2','ctype','محتاجين مشاهد/فينييت لعرض المنتج في سياقه؟','Vignettes/setups to show products in context?','بيرفع تجربة العرض والبيع.','Elevates display & selling.'),
+  q('sh3','ctype','مكاتب استشارة/بيع مع العملاء؟ كام؟','Consultation/sales desks? How many?','بيضيف مناطق التفاوض.','Adds consultation zones.')],
+ restaurant:[
+  q('rs1','ctype','عدد المقاعد المستهدف وخليط الطاولات (٢، ٤، كبيرة)؟','Target seat count & table mix?','بيحدّد سعة الإيراد والتخطيط.','Drives revenue capacity & layout.'),
+  q('rs2','ctype','نموذج الخدمة (فاين داينينج، كاجوال، كاونتر، تيك أواي)؟','Service model (fine dining, casual, counter, takeaway)?','بيحدّد علاقة FOH/BOH كلها.','Sets the whole FOH/BOH relationship.'),
+  q('rs3','ctype','نوع وحجم المطبخ واحتياجات الشفط/التهوية؟','Kitchen type/size & extraction/ventilation needs?','محرّك تقني وكودي رئيسي.','Major technical & code driver.'),
+  q('rs4','ctype','محتاجين بار/محطة قهوة/كاونتر عرض؟','Bar, coffee station, or display counter?','بيضيف قطع خدمة أساسية.','Adds key service fixtures.'),
+  q('rs5','ctype','عدد دورات المياه حسب الكود + حمام لذوي الهمم؟','Restroom count per code + accessible WC?','التزام إلزامي وسعة.','Mandatory compliance & capacity.'),
+  q('rs6','ctype','وصول التوصيل والنفايات والتخزين (جاف، مبرّد، فريزر)؟','Delivery, waste & storage (dry, cold, freezer) access?','بيخلّي الـBOH شغّال وقانوني.','Keeps BOH functional & legal.')],
+ clinic:[
+  q('cl1','ctype','كام غرفة كشف/علاج، ولأي تخصصات؟','How many treatment/consultation rooms, and specialties?','البرنامج الطبي الأساسي.','Base medical program.'),
+  q('cl2','ctype','معايير مكافحة العدوى والنظافة (أسطح، مغاسل، تعقيم)؟','Infection control & hygiene standards?','إلزامي في الرعاية الصحية.','Mandatory in healthcare.'),
+  q('cl3','ctype','مسار المريض (استقبال، انتظار، علاج، خروج)؟','Patient flow (reception, waiting, treatment, exit)?','بيحمي الخصوصية والكفاءة.','Protects privacy & efficiency.'),
+  q('cl4','ctype','خدمات خاصة (غازات طبية، تدريع أشعة، سباكة معمل، كراسي أسنان)؟','Special services (medical gas, X-ray shielding, lab plumbing, dental chairs)?','مدخلات تقنية وإنشائية ثقيلة.','Heavy technical & structural input.'),
+  q('cl5','ctype','متطلبات الخصوصية والسرّية (صوتي، بصري)؟','Privacy & confidentiality (acoustic, visual)?','ضرورة قانونية وأخلاقية.','Legal & ethical necessity.')],
+ salon:[
+  q('sl1','ctype','عدد محطات التصفيف/غرف العلاج؟','Number of styling stations / treatment rooms?','السعة والتخطيط الأساسي.','Base capacity & layout.'),
+  q('sl2','ctype','المناطق الرطبة (مغاسل، بديكير، شاور، بخار)؟ المياه والصرف؟','Wet areas (basins, pedicure, showers, steam)? Water & drainage?','تخطيط سباكة ثقيل.','Heavy plumbing planning.'),
+  q('sl3','ctype','التهوية للروائح والكيماويات؟','Ventilation for odors/chemicals?','راحة وصحة والتزام.','Comfort, health & compliance.'),
+  q('sl4','ctype','المود والإضاءة والصوتيات للاسترخاء؟','Mood, lighting & acoustics for relaxation?','جوهر تجربة الويلنس.','Core to the wellness experience.')],
+ hotel:[
+  q('ht1','ctype','عدد الغرف وخليط أنواعها (ستاندرد، سويت، لذوي الهمم)؟','Number of keys & room-type mix?','بيحدّد البرنامج كله.','Defines the entire program.'),
+  q('ht2','ctype','المناطق العامة (لوبي، مطاعم، لاونج، اجتماعات، مسبح، جيم)؟','Public areas (lobby, F&B, lounge, meetings, pool, gym)?','بيحدّد مناطق تجربة الضيف.','Sizes guest-experience zones.'),
+  q('ht3','ctype','معايير المشغّل/البراند اللي لازم نلتزم بيها؟','Operator/brand standards to follow?','قواعد تصميم إلزامية للفنادق.','Mandatory design rules.'),
+  q('ht4','ctype','الـBOH (هاوس كيبينج، مغسلة، موظفين، تخزين، مسارات خدمة)؟','BOH (housekeeping, laundry, staff, storage, service routes)?','بيخلّي التشغيل خفي عن الضيف.','Keeps operations invisible.')],
+ gym:[
+  q('gm1','ctype','قايمة المعدات والأوزان — فيه مناطق أحمال ثقيلة؟','Equipment list & weights — heavy/loaded zones?','بيحدّد بناء الأرضية والإنشاء.','Drives floor build-up & structure.'),
+  q('gm2','ctype','تشطيب الأرضيات لكل منطقة (أوزان حرة، كارديو، استوديو)؟','Floor finishes per zone?','بيحمي الأرضية ويقلّل الصوت/الصدمات.','Protects floor, reduces noise/impact.'),
+  q('gm3','ctype','التهوية والتبريد والتحكّم في الروائح؟','Ventilation, cooling & odor control?','أساسي لجيم قابل للاستخدام.','Essential for a usable gym.'),
+  q('gm4','ctype','اللوكرات والدشّات وغرف التغيير — السعة؟','Lockers, showers & changing — capacity?','بيضيف برنامج المناطق الرطبة.','Adds wet-area program.'),
+  q('gm5','ctype','عزل الصوت والصدمات (أوزان، موسيقى، جيران)؟','Acoustic & impact isolation (weights, music, neighbors)?','بيتجنّب الشكاوى ومشاكل الكود.','Avoids complaints & code issues.')],
+ education:[
+  q('ed1','ctype','أحجام الفصول وعدد الطلاب لكل غرفة؟','Class sizes & students per room?','السعة والتخطيط.','Capacity & layout.'),
+  q('ed2','ctype','محتاجين غرف مرنة قابلة لإعادة الترتيب؟','Flexible, reconfigurable rooms needed?','بيدعم أساليب تعليم متعدّدة.','Supports multiple teaching styles.'),
+  q('ed3','ctype','احتياجات الصوتيات والـAV؟','Acoustic & AV needs?','أساسي للتعلّم الفعّال.','Essential for effective learning.'),
+  q('ed4','ctype','متطلبات الأمان والمخارج والفئة العمرية؟','Safety, egress & age group requirements?','حرج للإشغال والسلامة.','Critical for occupancy & safety.')]
+};
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const L=()=>state.lang;
+const txt=(o)=>L()==='ar'?o[0]:o[1];
+
+function buildQuestions(){
+  let list=[...COMMON];
+  if(state.category==='residential'){
+    list=list.concat(RES_COMMON, RES_BY[state.subtype]||[]);
+  }else if(state.category==='commercial'){
+    // add ROI question for commercial budget
+    list.push(q('bd4','budget','إيه العائد المتوقّع من المشروع (مبيعات، إيجار، قيمة براند)؟','What return do you expect (sales, rent, brand value)?','بيعيد تأطير الإنفاق كاستثمار.','Reframes spend as investment.'));
+    list=list.concat(COM_COMMON, COM_BY[state.subtype]||[]);
+  }
+  if(state.level1.decider==='partners'||state.level1.decider===2){
+    list.push(q('pe4','personality','مين بيعتمد القرار النهائي — شخص، شركاء، ولا لجنة؟','Who signs off — one person, partners, or a committee?','بيمنع التراجع المتأخّر من جهات خفية.','Prevents late reversals from hidden approvers.'));
+  }
+  return list;
+}
+
+/* group questions by section preserving order */
+function grouped(){
+  const list=buildQuestions(); const order=[]; const map={};
+  list.forEach(it=>{ if(!map[it.s]){map[it.s]=[];order.push(it.s);} map[it.s].push(it); });
+  return {order,map,list};
+}
+
+/* ===================== RENDER ===================== */
+function applyLang(){
+  document.body.dir=L()==='ar'?'rtl':'ltr';
+  document.documentElement.lang=L();
+  $('#langLabel').textContent=L()==='ar'?'EN':'عربي';
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const k=el.getAttribute('data-t'); if(T[L()][k]!==undefined) el.textContent=T[L()][k];
+  });
+  fillSelect('nature','natureOpts');fillSelect('service','serviceOpts');
+  fillSelect('timeline','timelineOpts');fillSelect('budget','budgetOpts');
+  fillSelect('decider','deciderOpts');fillSelect('decision','decisionOpts');
+  fillSubtypes();
+  $('#bulkText').placeholder=L()==='ar'?'الصق هنا كل إجابات العميل أو ملاحظات الاجتماع…':'Paste all the client answers or meeting notes here…';
+  if(state.generated){ renderSummary(); renderQuestions(); if($('#briefCard').classList.contains('hidden')===false) renderBrief(); }
+}
+function fillSelect(id,key){
+  const sel=$('#'+id),cur=sel.value;sel.innerHTML='';
+  T[L()][key].forEach((o,i)=>{const op=document.createElement('option');op.value=i===0?'':i;op.textContent=o;sel.appendChild(op);});
+  if(cur)sel.value=cur;
+}
+function fillSubtypes(){
+  const sel=$('#subtype');const cur=state.subtype;sel.innerHTML='';
+  const ph=document.createElement('option');ph.value='';ph.textContent=L()==='ar'?'— اختر —':'— select —';sel.appendChild(ph);
+  if(state.category){SUBTYPES[state.category].forEach(([v,a,e])=>{const op=document.createElement('option');op.value=v;op.textContent=L()==='ar'?a:e;sel.appendChild(op);});}
+  if(cur)sel.value=cur;
+}
+function subtypeLabel(){const arr=(SUBTYPES[state.category]||[]).find(x=>x[0]===state.subtype);return arr?txt([arr[1],arr[2]]):'';}
+
+function summaryStr(){
+  const l1=state.level1, ar=L()==='ar';
+  const catTxt=state.category==='residential'?(ar?'سكني':'residential'):(ar?'تجاري':'commercial');
+  const natureT=l1.nature?T[L()].natureOpts[l1.nature]:'';
+  const serviceT=l1.service?T[L()].serviceOpts[l1.service]:'';
+  const budgetT=l1.budget?T[L()].budgetOpts[l1.budget]:'';
+  const decisionT=l1.decision?T[L()].decisionOpts[l1.decision]:'';
+  const areaT=l1.area?(l1.area+' '+l1.areaUnit):'';
+  let s;
+  if(ar){
+    s=`هذا المشروع <b>${subtypeLabel()}</b> (${catTxt})`;
+    if(natureT)s+=`، نوع العمل <b>${natureT}</b>`;
+    if(areaT)s+=`، بمساحة تقريبية <b>${areaT}</b>`;
+    if(serviceT)s+=`، ومستوى الخدمة <b>${serviceT}</b>`;
+    s+='. ';
+    if(budgetT)s+=`الميزانية ضمن فئة <b>${budgetT}</b>. `;
+    if(decisionT)s+=`يبدو العميل <b>${decisionT}</b> في اتخاذ القرار — يُضبط عدد الخيارات وأسلوب العرض بناءً على ذلك. `;
+    s+='يلخّص هذا البريف المتطلبات الأساسية للمشروع كأساس متّفق عليه قبل بدء التصميم.';
+  }else{
+    s=`This is a <b>${subtypeLabel()}</b> (${catTxt}) project`;
+    if(natureT)s+=`, nature: <b>${natureT}</b>`;
+    if(areaT)s+=`, approx. <b>${areaT}</b>`;
+    if(serviceT)s+=`, service level: <b>${serviceT}</b>`;
+    s+='. ';
+    if(budgetT)s+=`Budget tier: <b>${budgetT}</b>. `;
+    if(decisionT)s+=`The client appears <b>${decisionT}</b> in decision-making — options and presentation are calibrated accordingly. `;
+    s+='This brief consolidates the project requirements as an agreed foundation before design begins.';
+  }
+  return s;
+}
+function renderSummary(){
+  const l1=state.level1, ar=L()==='ar';
+  $('#sumText').innerHTML=summaryStr();
+  const chips=[];
+  const g=grouped();
+  chips.push(`${ar?'الأقسام':'Sections'}: <b>${g.order.length}</b>`);
+  chips.push(`${ar?'عدد الأسئلة':'Questions'}: <b>${g.list.length}</b>`);
+  if(l1.timeline)chips.push(`${ar?'الجدول':'Timeline'}: <b>${T[L()].timelineOpts[l1.timeline]}</b>`);
+  if(l1.decider)chips.push(`${ar?'القرار':'Decider'}: <b>${T[L()].deciderOpts[l1.decider]}</b>`);
+  $('#sumChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
+}
+
+function renderQuestions(){
+  const g=grouped(); const root=$('#qList'); root.innerHTML=''; let n=0;
+  g.order.forEach(secKey=>{
+    const sec=document.createElement('div');sec.className='section';
+    const items=g.map[secKey];
+    sec.innerHTML=`<div class="secbar"><span class="dot"></span><b>${txt(SEC[secKey])}</b><span class="cnt">${items.length} ${L()==='ar'?'سؤال':'Q'}</span></div>`;
+    items.forEach(it=>{
+      n++;
+      const qt=L()==='ar'?it.qa:it.qe; const why=L()==='ar'?it.wa:it.we;
+      const div=document.createElement('div');div.className='q';
+      div.innerHTML=`
+        <div class="qt"><span class="num">${n}.</span><span>${qt}</span></div>
+        <div class="why"><button type="button">💡 ${T[L()].why}</button><div class="body">${why}</div></div>
+        <textarea data-id="${it.id}" placeholder="${L()==='ar'?'اكتب إجابة العميل هنا…':'Write the answer here…'}">${state.answers[it.id]||''}</textarea>`;
+      const wy=div.querySelector('.why');
+      wy.querySelector('button').onclick=()=>wy.classList.toggle('open');
+      div.querySelector('textarea').addEventListener('input',e=>{state.answers[it.id]=e.target.value;});
+      sec.appendChild(div);
+    });
+    root.appendChild(sec);
+  });
+  // toggle per-q vs bulk visibility
+  $('#bulkBox').classList.toggle('hidden',state.inputMode!=='bulk');
+  root.classList.toggle('hidden',state.inputMode==='bulk');
+}
+
+function metaList(){
+  const l1=state.level1, ar=L()==='ar';
+  return [
+    [ar?'نوع المشروع':'Project type', subtypeLabel()],
+    [ar?'الفئة':'Category', state.category==='residential'?(ar?'سكني':'Residential'):(ar?'تجاري':'Commercial')],
+    [T[L()].natureL, l1.nature?T[L()].natureOpts[l1.nature]:'—'],
+    [T[L()].serviceL, l1.service?T[L()].serviceOpts[l1.service]:'—'],
+    [T[L()].areaL, l1.area?l1.area+' '+l1.areaUnit:'—'],
+    [T[L()].budgetL, l1.budget?T[L()].budgetOpts[l1.budget]:'—'],
+    [T[L()].timelineL, l1.timeline?T[L()].timelineOpts[l1.timeline]:'—'],
+    [T[L()].deciderL, l1.decider?T[L()].deciderOpts[l1.decider]:'—']
+  ];
+}
+
+/* Professional bilingual brief document (used on-screen + for PDF/Word export) */
+function buildDoc(){
+  const g=grouped(), ar=L()==='ar';
+  const C={navy:'#0D2545',navy2:'#1B3F6E',blue:'#1B6FB8',cream:'#F0EDE8',line:'#e4e7ee',muted:'#6a7790',ink:'#16233c'};
+  const dir=ar?'rtl':'ltr', side=ar?'right':'left';
+  const dateS=new Date().toLocaleDateString(ar?'ar-EG':'en-GB');
+  let h=`<div style="font-family:Cairo,Arial,sans-serif;color:${C.ink};direction:${dir};text-align:${side};background:#fff;line-height:1.55">`;
+  // COVER (table-based for Word compatibility)
+  h+=`<table style="width:100%;border-collapse:collapse"><tr><td bgcolor="${C.navy}" style="background:${C.navy};padding:30px 32px 26px">
+    <div style="font-size:11px;letter-spacing:4px;font-weight:700;color:#9db8d6">INTERIOR ZONE · IADB</div>
+    <div style="font-family:'Fraunces',Georgia,serif;font-size:31px;font-weight:600;color:#ffffff;margin-top:10px;line-height:1.12">${ar?'بريف مشروع العميل':'Client Project Brief'}</div>
+    <div style="font-size:13px;color:#cdd9e8;margin-top:3px">${ar?'مرحلة ما قبل التصميم':'Pre-Design Phase'}</div>
+    <div style="border-top:1px solid #3a5a82;margin:18px 0 13px"></div>
+    <table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr>
+      <td style="font-weight:700;color:#ffffff;text-align:${side}">${subtypeLabel()}</td>
+      <td style="color:#cdd9e8;text-align:${ar?'left':'right'}">${dateS}</td>
+    </tr></table>
+  </td></tr></table>`;
+  // SNAPSHOT
+  h+=`<div style="padding:22px 32px 2px"><div style="font-size:11px;letter-spacing:2px;color:${C.blue};font-weight:700;margin-bottom:11px">${ar?'بيانات المشروع':'PROJECT SNAPSHOT'}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">`;
+  const ml=metaList();
+  for(let i=0;i<ml.length;i+=2){
+    h+='<tr>';
+    [ml[i],ml[i+1]].forEach(p=>{p=p||['',''];
+      h+=`<td style="padding:8px 11px;background:${C.cream};font-weight:700;width:22%;border:2px solid #fff">${p[0]}</td>
+          <td style="padding:8px 11px;width:28%;border:1px solid ${C.line}">${escapeHtml(String(p[1]))}</td>`;});
+    h+='</tr>';
+  }
+  h+='</table></div>';
+  // EXECUTIVE SUMMARY
+  h+=`<div style="padding:20px 32px 4px"><div style="font-size:11px;letter-spacing:2px;color:${C.blue};font-weight:700;margin-bottom:8px">${ar?'الملخص التنفيذي':'EXECUTIVE SUMMARY'}</div>
+    <div style="font-size:13.5px;line-height:1.8;color:#33415a">${summaryStr()}</div></div>`;
+  // SECTIONS
+  let no=0;
+  g.order.forEach(sk=>{
+    no++;
+    h+=`<div style="padding:16px 32px 2px;page-break-inside:avoid">
+      <div style="border-bottom:2px solid ${C.navy2};padding-bottom:7px;margin-bottom:11px">
+        <span style="display:inline-block;background:${C.navy2};color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:3px 9px;margin-${ar?'left':'right'}:8px">${String(no).padStart(2,'0')}</span>
+        <span style="font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;color:${C.navy}">${ar?SEC[sk][0]:SEC[sk][1]}</span>
+        <span style="font-size:12.5px;color:${C.muted}"> · ${ar?SEC[sk][1]:SEC[sk][0]}</span>
+      </div>`;
+    g.map[sk].forEach(it=>{
+      const a=(state.answers[it.id]||'').trim();
+      h+=`<div style="margin-bottom:12px;padding-${side}:13px;border-${side}:3px solid ${a?C.blue:'#dde2ea'};page-break-inside:avoid">
+        <div style="font-size:12.5px;font-weight:700;color:${C.navy}">${ar?it.qa:it.qe}</div>
+        <div style="font-size:10.5px;color:${C.muted};margin-top:1px">${ar?it.qe:it.qa}</div>`;
+      h+= a
+        ? `<div style="font-size:13px;color:#26334a;margin-top:6px;white-space:pre-wrap">${escapeHtml(a)}</div>`
+        : `<div style="margin-top:8px;border-bottom:1px dotted #c4ccd9;height:13px"></div><div style="border-bottom:1px dotted #c4ccd9;height:13px;margin-top:10px"></div>`;
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  // FOOTER
+  h+=`<div style="margin-top:18px;padding:14px 32px;border-top:1px solid ${C.line};text-align:center;font-size:10.5px;color:#9aa6b8">
+    Interior Zone · IADB — ${ar?'بريف العميل · مرحلة ما قبل التصميم':'Client Brief · Pre-Design Phase'} · ${new Date().getFullYear()}</div>`;
+  h+='</div>';
+  return h;
+}
+
+function renderBrief(){
+  $('#briefBody').innerHTML=buildDoc();
+  $('#briefCard').classList.remove('hidden');
+  $('#briefCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+/* ===================== EVENTS ===================== */
+$('#langBtn').onclick=()=>{state.lang=L()==='ar'?'en':'ar';applyLang();};
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
+  state.category=b.dataset.cat;state.subtype='';
+  document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('on',x===b));
+  $('#setupFields').classList.remove('hidden');
+  fillSubtypes();
+});
+['nature','service','timeline','budget','decider','decision'].forEach(id=>{
+  $('#'+id).addEventListener('change',e=>state.level1[id]=e.target.value);
+});
+$('#subtype').addEventListener('change',e=>state.subtype=e.target.value);
+$('#area').addEventListener('input',e=>state.level1.area=e.target.value);
+$('#areaUnit').addEventListener('change',e=>state.level1.areaUnit=e.target.value);
+$('#bulkText').addEventListener('input',e=>{state.bulkText=e.target.value;updateAiRow();});
+
+$('#genBtn').onclick=()=>{
+  if(!state.subtype){alert(T[L()].noSubtype);return;}
+  state.generated=true;
+  renderSummary();renderQuestions();
+  $('#summaryCard').classList.remove('hidden');
+  $('#qCard').classList.remove('hidden');
+  $('#exportBar').classList.add('show');
+  $('#summaryCard').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('#modePerq').onclick=()=>{state.inputMode='perq';$('#modePerq').classList.add('on');$('#modeBulk').classList.remove('on');renderQuestions();};
+$('#modeBulk').onclick=()=>{state.inputMode='bulk';$('#modeBulk').classList.add('on');$('#modePerq').classList.remove('on');renderQuestions();};
+$('#bulkDrop').onclick=()=>$('#bulkFile').click();
+$('#bulkFile').addEventListener('change',async e=>{
+  for(const f of [...e.target.files]){
+    state.files.push(f);
+    if(f.type==='application/pdf'){ await extractPdf(f); }
+    else if(f.type.startsWith('text/')||/\.(txt|md|csv)$/i.test(f.name)){
+      try{const t=await f.text();appendBulk('['+f.name+']\n'+t);setAi(T[L()].extracted);}catch(_){}
+    }
+  }
+  renderFiles(); updateAiRow();
+});
+function renderFiles(){
+  $('#bulkFiles').innerHTML=state.files.map((f,i)=>
+    `<div class="fileitem">📎 <span>${escapeHtml(f.name)}</span><button class="x" data-i="${i}">✕</button></div>`).join('');
+  $('#bulkFiles').querySelectorAll('.x').forEach(b=>b.onclick=()=>{state.files.splice(+b.dataset.i,1);renderFiles();updateAiRow();});
+}
+function setAi(m){const el=$('#aiStatus');if(el)el.textContent=m||'';}
+function updateAiRow(){$('#aiRow').classList.toggle('hidden',!(state.files.length||state.bulkText.trim()));}
+function appendBulk(t){state.bulkText=(state.bulkText?state.bulkText+'\n\n':'')+t;$('#bulkText').value=state.bulkText;}
+function fileToB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}t.textContent=msg;t.className='show';clearTimeout(t._h);t._h=setTimeout(()=>{t.className='';},4500);}
+
+async function extractPdf(file){
+  try{
+    setAi(T[L()].extracting);
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let txt='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i);
+      const c=await pg.getTextContent();
+      txt+=c.items.map(x=>x.str).join(' ')+'\n';
+    }
+    appendBulk('['+file.name+']\n'+txt.trim());
+    setAi(T[L()].extracted);
+  }catch(err){ setAi(''); }
+}
+
+async function analyzeWithAI(){
+  if(!(state.files.length||state.bulkText.trim())){alert(T[L()].noContent);return;}
+  const qs=grouped().list.map(it=>({id:it.id,en:it.qe,ar:it.qa}));
+  const btn=$('#analyzeBtn');btn.classList.add('btn-loading');setAi(T[L()].analyzing);
+  const content=[];
+  for(const f of state.files){
+    try{
+      if(f.type==='application/pdf'){content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await fileToB64(f)}});}
+      else if(f.type&&f.type.startsWith('image/')){content.push({type:'image',source:{type:'base64',media_type:f.type,data:await fileToB64(f)}});}
+    }catch(_){}
+  }
+  if(state.bulkText.trim())content.push({type:'text',text:'Document text:\n'+state.bulkText});
+  content.push({type:'text',text:
+    "You are extracting an interior-design client's answers from the attached document(s). "+
+    "For each question below, find the client's answer and return it in the document's own language. "+
+    "Summarize long answers concisely. If a question is not addressed, use an empty string. "+
+    "Respond with ONLY a valid JSON object mapping each question id to its answer string — no markdown, no commentary.\n"+
+    "Questions: "+JSON.stringify(qs)});
+  try{
+    const resp=await fetch('/api/analyze',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:4096,messages:[{role:'user',content}]})});
+    const data=await resp.json();
+    const out=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    const j=out.slice(out.indexOf('{'),out.lastIndexOf('}')+1);
+    const map=JSON.parse(j);
+    let count=0;
+    qs.forEach(o=>{const v=map[o.id];if(v&&String(v).trim()){state.answers[o.id]=String(v).trim();count++;}});
+    state.inputMode='perq';$('#modePerq').classList.add('on');$('#modeBulk').classList.remove('on');
+    renderQuestions();renderSummary();
+    setAi('');toast(T[L()].aiDone+' ('+count+')');
+    $('#qCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(err){ setAi(T[L()].aiFail);toast(T[L()].aiFail); }
+  btn.classList.remove('btn-loading');
+}
+$('#analyzeBtn').onclick=analyzeWithAI;
+$('#briefBtn').onclick=renderBrief;
+$('#resetBtn').onclick=()=>{if(confirm(L()==='ar'?'تبدأ من جديد؟ كل الإجابات هتتمسح.':'Start over? All answers will be cleared.'))location.reload();};
+
+/* ===================== EXPORTS ===================== */
+function fname(ext){const sub=(SUBTYPES[state.category]||[]).find(x=>x[0]===state.subtype);
+  const nm=sub?sub[2].replace(/[^a-zA-Z]+/g,'_').replace(/^_|_$/g,''):'Project';
+  return `Brief_${nm}_${new Date().toISOString().slice(0,10)}.${ext}`;}
+
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{try{document.body.removeChild(a);}catch(_){}URL.revokeObjectURL(url);},2500);
+}
+const okMsg=()=>L()==='ar'?'تم التنزيل ✓':'Downloaded ✓';
+const errMsg=(e)=>(L()==='ar'?'خطأ في التصدير: ':'Export error: ')+(e&&e.message?e.message:e);
+
+/* EXCEL */
+$('#btnXls').onclick=()=>{
+  try{
+    if(typeof XLSX==='undefined'){toast(L()==='ar'?'مكتبة Excel لم تُحمّل':'Excel library not loaded');return;}
+    const g=grouped();
+    const info=[['Interior Zone / IADB — Client Project Brief'],[]];
+    metaList().forEach(p=>info.push([p[0],String(p[1])]));
+    info.push(['Date',new Date().toLocaleDateString('en-GB')]);
+    const ws1=XLSX.utils.aoa_to_sheet(info);ws1['!cols']=[{wch:20},{wch:42}];
+    const rows=[['Section','Question (EN)','Question (AR)','Answer']];
+    g.order.forEach(sk=>{
+      rows.push([(SEC[sk][1]+'  ·  '+SEC[sk][0]).toUpperCase(),'','','']);
+      g.map[sk].forEach(it=>rows.push(['',it.qe,it.qa,state.answers[it.id]||'']));
+    });
+    const ws2=XLSX.utils.aoa_to_sheet(rows);ws2['!cols']=[{wch:24},{wch:52},{wch:52},{wch:48}];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws1,'Project Info');
+    XLSX.utils.book_append_sheet(wb,ws2,'Brief');
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    downloadBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname('xlsx'));
+    toast(okMsg());
+  }catch(e){toast(errMsg(e));}
+};
+
+/* PDF — direct one-click download via html2pdf (renders Arabic, fonts & colors) */
+$('#btnPdf').onclick=async()=>{
+  const btn=$('#btnPdf');
+  try{
+    if(typeof html2pdf==='undefined'){
+      toast(L()==='ar'?'مكتبة PDF لم تُحمّل — حاول مرة أخرى':'PDF library not loaded — try again');return;
+    }
+    const ar=L()==='ar';
+    btn.classList.add('btn-loading');
+    toast(ar?'جاري تجهيز ملف الـ PDF…':'Preparing the PDF…');
+
+    // make sure the Arabic fonts are fully loaded before rendering to canvas
+    if(document.fonts&&document.fonts.ready){ try{ await document.fonts.ready; }catch(_){ } }
+
+    // render the brief into the off-screen A4-width container
+    const holder=$('#printArea');
+    holder.dir=ar?'rtl':'ltr';
+    holder.style.background='#fff';
+    holder.innerHTML=buildDoc();
+
+    // give layout + webfonts a moment to settle
+    await new Promise(r=>setTimeout(r,350));
+
+    const opt={
+      margin:[8,8,10,8],
+      filename:fname('pdf'),
+      image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794,scrollY:0},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy']}
+    };
+
+    await html2pdf().set(opt).from(holder.firstElementChild||holder).save();
+    holder.innerHTML='';
+    toast(okMsg());
+  }catch(e){
+    toast(errMsg(e));
+  }finally{
+    btn.classList.remove('btn-loading');
+  }
+};
+
+/* WORD */
+$('#btnDoc').onclick=()=>{
+  try{
+    const ar=L()==='ar';
+    const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Client Project Brief</title>
+      <style>@page{size:A4;margin:1.4cm} body{font-family:Cairo,Arial,sans-serif;margin:0}</style></head>
+      <body dir='${ar?'rtl':'ltr'}'>${buildDoc()}</body></html>`;
+    downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),fname('doc'));
+    toast(okMsg());
+  }catch(e){toast(errMsg(e));}
+};
+
+/* INIT */
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+applyLang();
+</script>
+</body>
+</html>
